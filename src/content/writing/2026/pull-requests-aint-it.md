@@ -1,6 +1,7 @@
 ---
 title: "Pull Requests Ain't It"
 pubDate: "Oct 11 2026"
+description: "Musings on the current problems with PRs"
 ---
 
 people have been talking about this: are pull requests dead? so it got me thinking
