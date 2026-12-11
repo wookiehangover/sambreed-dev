@@ -41,7 +41,7 @@ class BobRoom extends HTMLElement {
 		let petCount = 0;
 		let currentSkin: RoomSkin = "classic";
 		function petDog() {
-			cue(currentSkin === "cyberpunk" ? "pulse" : currentSkin === "greek" ? "chime" : "sparkle");
+			cue(currentSkin === "cyberpunk" ? "attention" : currentSkin === "greek" ? "ready" : "success");
 			if (currentSkin === "greek") {
 				guideTitle.textContent = "Let us examine that together.";
 				guideText.textContent = [
@@ -66,13 +66,13 @@ class BobRoom extends HTMLElement {
 					: "Rover is very pleased with this visit. Feel free to stay a while.";
 		}
 		function showHelp(open: boolean) {
-			cue(open ? (currentSkin === "cyberpunk" ? "scan" : "bloom") : "droplet");
+			cue(open ? "open" : "close");
 			help.hidden = !open;
 			helpButton.setAttribute("aria-expanded", String(open));
 			if (open) help.querySelector<HTMLAnchorElement>("a")!.focus();
 			else helpButton.focus();
 		}
-		helpButton.addEventListener("click", () => showHelp(help.hidden), { signal });
+		helpButton.addEventListener("click", () => showHelp(Boolean(help.hidden)), { signal });
 		this.querySelector("[data-close-help]")!.addEventListener("click", () => showHelp(false), { signal });
 		this.addEventListener(
 			"keydown",
@@ -216,7 +216,7 @@ class BobRoom extends HTMLElement {
 			"click",
 			() => {
 				controls.reset();
-				cue("release");
+				cue("tap");
 				render();
 			},
 			{ signal },
@@ -474,7 +474,7 @@ class BobRoom extends HTMLElement {
 				const skin = skinSelect.value;
 				if (!isRoomSkin(skin)) return;
 				applySkin(skin);
-				cue("arrival");
+				cue("select");
 				try {
 					localStorage.setItem(skinStorageKey, skin);
 				} catch {

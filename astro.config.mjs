@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import remarkToc from 'remark-toc'
@@ -31,8 +32,10 @@ export default defineConfig({
     shikiConfig: {
       theme: "one-dark-pro"
     },
-    remarkPlugins: [remarkToc],
-    rehypePlugins: [rehypeCodeWrapperPlugin]
+    processor: unified({
+      remarkPlugins: [remarkToc],
+      rehypePlugins: [rehypeCodeWrapperPlugin]
+    })
   },
   vite: {
     ssr: {
