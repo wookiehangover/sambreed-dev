@@ -19,7 +19,7 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 			const callNumber = callNumbers.get(entry.id) ?? {
 				prefix: "0x0",
 				number: "000",
-				full: "0x0·000",
+				full: "0x0000",
 				sortKey: 0,
 			};
 			const section = WIKI_SECTION_BY_TYPE.get(entry.data.type);
@@ -31,7 +31,7 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 							class="call-number font-mono"
 							aria-label={section ? `${section.title} ${callNumber.full}` : callNumber.full}
 						>
-							<span class="call-prefix">{callNumber.prefix}</span><span class="call-sep" aria-hidden="true">&middot;</span><span class="call-seq">{callNumber.number}</span>
+							{callNumber.full}
 						</span>
 						<span class="entry-title">{entry.data.title}</span>
 					</a>
@@ -72,18 +72,14 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 
 	.wiki-index-item {
 		display: grid;
-		grid-template-columns: 3.9rem minmax(0, 1fr);
+		grid-template-columns: 3.5rem minmax(0, 1fr);
 		column-gap: 0.75rem;
-		row-gap: 0.2rem;
-		padding: 0.85rem 0;
+		row-gap: 0.15rem;
+		padding: 0.6rem 0;
 	}
 
 	.wiki-index-item:first-child {
 		padding-top: 0;
-	}
-
-	.wiki-index-item + .wiki-index-item {
-		border-top: 1px solid var(--border-dim);
 	}
 
 	.entry-header {
@@ -107,11 +103,6 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 		white-space: nowrap;
 		color: var(--text-dim);
 		transition: color 0.15s ease;
-	}
-
-	.call-sep {
-		opacity: 0.75;
-		padding: 0 0.1rem;
 	}
 
 	.entry-header:hover .call-number {
@@ -178,9 +169,9 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 
 	@media (max-width: 512px) {
 		.wiki-index-item {
-			grid-template-columns: 3.6rem minmax(0, 1fr);
+			grid-template-columns: 3.3rem minmax(0, 1fr);
 			column-gap: 0.6rem;
-			padding: 0.75rem 0;
+			padding: 0.55rem 0;
 		}
 
 		.entry-meta {

@@ -84,7 +84,7 @@ export function getWikiCallNumbers(allEntries: WikiEntry[]): Map<string, WikiCal
 			callNumbers.set(entry.id, {
 				prefix: section.code,
 				number,
-				full: `${section.code}·${number}`,
+				full: `${section.code}${number}`,
 				sortKey: section.index * 1000 + (index + 1),
 			});
 		});
