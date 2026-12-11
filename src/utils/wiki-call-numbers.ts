@@ -14,40 +14,40 @@ export interface WikiSectionMeta {
 export const WIKI_SECTIONS: WikiSectionMeta[] = [
 	{
 		type: "note",
-		code: "000",
-		base: 0,
+		code: "0000",
+		base: 0x0000,
 		title: "Notes",
 		description:
 			"Notes are where wiki entries start. They are as simple as a few lines of text and a title. They might be expanded into a full article later, or just be left small.",
 	},
 	{
 		type: "essay",
-		code: "100",
-		base: 100,
+		code: "1000",
+		base: 0x1000,
 		title: "Essays",
 		description:
 			"Once a note has gone through a couple of drafts, it might be expanded into an essay. Consider these the ideas that I have spent significant time thinking about.",
 	},
 	{
 		type: "list",
-		code: "200",
-		base: 200,
+		code: "2000",
+		base: 0x2000,
 		title: "Lists",
 		description:
 			"Text without hierarchy is just a blob. Lists are wiki entries that capture a collection of ideas, and their relationships to each other.",
 	},
 	{
 		type: "quote",
-		code: "300",
-		base: 300,
+		code: "3000",
+		base: 0x3000,
 		title: "Quotes",
 		description:
 			"Sometimes, someone else has said it better than you ever could. Quotes are wiki entries that capture those ideas.",
 	},
 	{
 		type: "book",
-		code: "400",
-		base: 400,
+		code: "4000",
+		base: 0x4000,
 		title: "Books",
 		description:
 			"Some people have a dedicated page for /books, but having a little wiki, I figured I'd just put them here.",
@@ -73,7 +73,7 @@ export function getWikiCallNumbers(allEntries: WikiEntry[]): Map<string, string>
 			.sort(compareEntriesForCallNumber);
 
 		sectionEntries.forEach((entry, index) => {
-			const number = String(section.base + index + 1).padStart(3, "0");
+			const number = (section.base + index + 1).toString(16).toUpperCase().padStart(4, "0");
 			callNumbers.set(entry.id, number);
 		});
 	}
