@@ -1,0 +1,162 @@
+---
+import {
+	WIKI_SECTION_BY_TYPE,
+	type WikiCallNumber,
+	type WikiIndexItem,
+} from "~/utils/wiki-call-numbers";
+
+export interface Props {
+	entries: WikiIndexItem[];
+	callNumbers: Map<string, WikiCallNumber>;
+	layout?: "column" | "inline";
+}
+
+const { entries, callNumbers, layout = "column" } = Astro.props;
+---
+
+<ol class:list={["wiki-index", { "wiki-index--inline": layout === "inline" }]} reversed>
+	{
+		entries.map((entry) => {
+			const callNumber = callNumbers.get(entry.id) ?? {
+				prefix: "0x00",
+				number: "000",
+				full: "0x00000",
+				sortKey: 0,
+			};
+			const section = WIKI_SECTION_BY_TYPE.get(entry.type);
+			const callLabel = section ? `${section.title} ${callNumber.full}` : callNumber.full;
+			const reloadAttr = entry.reload ? { "data-astro-reload": "" } : {};
+			return (
+				<li class="wiki-index-item">
+					{layout === "inline" ? (
+						<a href={entry.href} class="entry-link entry-link--inline" {...reloadAttr}>
+							<span class="entry-title">{entry.title}</span>
+							<span class="entry-meta text-xs text-dim">
+								<span class="call-number font-mono" aria-label={callLabel}>
+									{callNumber.full}
+								</span>
+								{entry.description && (
+									<>
+										<span class="meta-sep" aria-hidden="true">
+											&middot;
+										</span>
+										<span class="entry-description">{entry.description}</span>
+									</>
+								)}
+							</span>
+						</a>
+					) : (
+						<a href={entry.href} class="entry-link" {...reloadAttr}>
+							<span class="call-number font-mono" aria-label={callLabel}>
+								{callNumber.full}
+							</span>
+							<span class="entry-title">{entry.title}</span>
+							{entry.description && (
+								<span class="entry-description text-xs text-dim">{entry.description}</span>
+							)}
+						</a>
+					)}
+				</li>
+			);
+		})
+	}
+</ol>
+
+<style>
+	.wiki-index {
+		list-style: none;
+		margin: 1rem 0;
+		padding: 0;
+		max-width: var(--width);
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.wiki-index--inline {
+		gap: 1rem;
+	}
+
+	.wiki-index-item {
+		display: block;
+	}
+
+	.entry-link {
+		display: grid;
+		grid-template-columns: 4.25rem minmax(0, 1fr);
+		column-gap: 0.75rem;
+		row-gap: 0.15rem;
+		align-items: baseline;
+		text-decoration: none;
+		color: var(--text-color);
+	}
+
+	.entry-link--inline {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+	}
+
+	.entry-link:hover {
+		text-decoration: none;
+		color: var(--link-color);
+	}
+
+	.call-number {
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.03em;
+		white-space: nowrap;
+		color: var(--text-dim);
+		transition: color 0.15s ease;
+	}
+
+	.entry-link:hover .call-number {
+		color: var(--link-color);
+	}
+
+	.entry-title {
+		color: var(--bold-color);
+		font-weight: 500;
+		line-height: 1.4;
+		transition: color 0.15s ease;
+	}
+
+	.entry-link:hover .entry-title {
+		color: var(--link-color);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.entry-meta {
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	.meta-sep {
+		display: inline-block;
+		padding: 0 0.3rem;
+		opacity: 0.55;
+	}
+
+	.entry-description {
+		grid-column: 2;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	@media (max-width: 512px) {
+		.wiki-index {
+			gap: 1.25rem;
+		}
+
+		.wiki-index--inline {
+			gap: 1rem;
+		}
+
+		.entry-link:not(.entry-link--inline) {
+			grid-template-columns: 3.9rem minmax(0, 1fr);
+			column-gap: 0.6rem;
+		}
+	}
+</style>

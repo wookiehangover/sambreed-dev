@@ -1,19 +1,14 @@
 ---
 import { getCollection } from "astro:content";
-import WikiCard from "~/components/search/WikiCard.astro";
-import getAllCategories from "~/utils/get-all-categories";
-// Get recent wiki entries
-const wikiEntries = await getCollection("wiki");
-const { map } = getAllCategories(wikiEntries);
+import WikiIndexList from "~/components/wiki/WikiIndexList.astro";
+import { getAllWikiItems, getEntryTimestamp, getWikiCallNumbers } from "~/utils/wiki-call-numbers";
 
-// Sort by most recent (updatedAt if available, otherwise createdAt) and take first 4
-const recentWikiEntries = wikiEntries
-	.sort((a, b) => {
-		const dateA = a.data.updatedAt || a.data.createdAt;
-		const dateB = b.data.updatedAt || b.data.createdAt;
-		return new Date(dateB).valueOf() - new Date(dateA).valueOf();
-	})
-	.slice(0, 4);
+const wikiEntries = await getCollection("wiki");
+const callNumbers = getWikiCallNumbers(wikiEntries);
+
+const recentWikiEntries = getAllWikiItems(wikiEntries)
+	.sort((a, b) => getEntryTimestamp(b) - getEntryTimestamp(a))
+	.slice(0, 6);
 ---
 
 <section>
@@ -22,9 +17,7 @@ const recentWikiEntries = wikiEntries
 	</header>
 
 	<div>
-		<ul class="card-grid">
-			{recentWikiEntries.map((entry) => <WikiCard entry={entry} map={map} />)}
-		</ul>
+		<WikiIndexList entries={recentWikiEntries} callNumbers={callNumbers} layout="inline" />
 		<p><a href="/wiki" class="text-sm">→ more</a></p>
 	</div>
 </section>

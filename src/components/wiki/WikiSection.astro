@@ -1,46 +1,36 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import type { WikiCategory } from "~/types/wiki";
-import CategoryList from "./CategoryList.astro";
 import Icon, { type IconName } from "~/components/Icon.astro";
+import type { WikiCallNumber, WikiIndexItem } from "~/utils/wiki-call-numbers";
+import WikiIndexList from "./WikiIndexList.astro";
 
 export interface Props {
-	entries: CollectionEntry<"wiki">[];
-	map: Map<string, WikiCategory>;
+	entries: WikiIndexItem[];
+	callNumbers: Map<string, WikiCallNumber>;
 	icon: IconName;
 	title: string;
 	description: string;
+	sectionCode?: string;
+	layout?: "column" | "inline";
 }
 
-const { entries, map, icon, title, description } = Astro.props;
+const { entries, callNumbers, icon, title, description, sectionCode, layout = "column" } = Astro.props;
 ---
 
 <section>
 	<header>
 		<div>
-			<h2 class="flex gap-1 items-center">
-				<Icon name={icon} />
-				<span>{title}</span>
+			<h2 class="section-heading">
+				{sectionCode && <span class="section-code font-mono">{sectionCode}</span>}
+				<span class="section-title">
+					<Icon name={icon} size={15} />
+					<span>{title}</span>
+				</span>
 			</h2>
-			<p class="pt-2">{description}</p>
+			<p class="section-description pt-2">{description}</p>
 		</div>
 	</header>
 	<div>
-		<ul class="card-grid">
-			{
-				entries.map((entry) => (
-					<li class="card">
-						<h2 class="card-title">
-							<a href={`/wiki/${entry.id}`}>{entry.data.title}</a>
-						</h2>
-						<p class="text-sm">{entry.data.description}</p>
-						<nav class="text-xs flex gap-1 w-full">
-							<CategoryList categories={entry.data.categories} map={map} />
-						</nav>
-					</li>
-				))
-			}
-		</ul>
+		<WikiIndexList entries={entries} callNumbers={callNumbers} layout={layout} />
 	</div>
 </section>
 
@@ -50,19 +40,35 @@ const { entries, map, icon, title, description } = Astro.props;
 		top: 1rem;
 	}
 
-	nav {
-		border-top: 1px solid var(--border-dim);
-		padding: 0.5rem 0;
-		margin-top: auto;
-		flex-wrap: wrap;
-		height: 40px;
-		overflow: hidden;
+	.section-heading {
+		display: flex;
+		align-items: baseline;
+		gap: 0.65rem;
+		line-height: 1.4;
+		color: var(--bold-color);
 	}
 
-	@media (max-width: 512px) {
-		nav {
-			height: auto;
-			overflow: auto;
-		}
+	.section-code {
+		font-size: 0.75rem;
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.04em;
+		color: var(--text-dim);
+	}
+
+	.section-title {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.section-title :global(svg) {
+		color: var(--text-dim);
+		transform: translateY(1px);
+	}
+
+	.section-description {
+		color: var(--text-dim);
+		line-height: 1.55;
 	}
 </style>

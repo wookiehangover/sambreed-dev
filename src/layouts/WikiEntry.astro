@@ -4,8 +4,7 @@ import Header from "~/components/Header.astro";
 import Footer from "~/components/Footer.astro";
 import { getCollection } from "astro:content";
 import getAllCategories from "~/utils/get-all-categories";
-import CategoryList from "~/components/wiki/CategoryList.astro";
-import type { IconName } from "~/components/Icon.astro";
+import { WIKI_SECTION_BY_TYPE, getWikiCallNumbers, type WikiSectionType } from "~/utils/wiki-call-numbers";
 import WikiCategoryList from "~/components/wiki/WikiCategoryList.astro";
 import "../components/CodeBlock.astro";
 import { getThemeClass } from "~/utils/get-theme-class";
@@ -13,6 +12,7 @@ const theme = Astro.cookies.get("dark");
 const themeClass = getThemeClass(theme);
 
 export interface Props {
+	id?: string;
 	content: {
 		title: string;
 		description?: string;
@@ -21,18 +21,22 @@ export interface Props {
 		categories?: string[];
 		tags?: string[];
 		all_categories?: string[];
-		type?: IconName;
+		type?: WikiSectionType;
 	};
 	size?: "prose" | "full";
 }
 
 const wikiEntries = await getCollection("wiki");
-const { tree, map } = getAllCategories(wikiEntries);
+const { map } = getAllCategories(wikiEntries);
+const callNumbers = getWikiCallNumbers(wikiEntries);
 
 const {
-	size,
+	id,
 	content: { title, description, createdAt, updatedAt, categories, type },
 } = Astro.props;
+
+const callNumber = id ? callNumbers.get(id) : undefined;
+const section = type ? WIKI_SECTION_BY_TYPE.get(type) : undefined;
 ---
 
 <!doctype html>
@@ -65,9 +69,41 @@ const {
 							)
 						}
 					</div>
-					<nav class="text-xs flex flex-wrap gap-2 pt-2">
-						<CategoryList categories={categories ?? []} map={map} />
-					</nav>
+					{
+						(callNumber || (categories && categories.length > 0)) && (
+							<div class="entry-meta-line text-xs pt-2">
+								{callNumber && (
+									<span
+										class="call-number font-mono"
+										aria-label={section ? `${section.title} ${callNumber.full}` : callNumber.full}
+									>
+										{callNumber.full}
+									</span>
+								)}
+								{callNumber && categories && categories.length > 0 && (
+									<span class="meta-sep" aria-hidden="true">
+										&middot;
+									</span>
+								)}
+								{categories && categories.length > 0 && (
+									<nav class="entry-categories" aria-label="Categories">
+										{categories.map((category, index) => (
+											<span class="cat-segment">
+												<a href={`/wiki/category/${map.get(category)?.path}`} title={`Category: ${category}`}>
+													{category}
+												</a>
+												{index < categories.length - 1 && (
+													<span class="cat-sep" aria-hidden="true">
+														/
+													</span>
+												)}
+											</span>
+										))}
+									</nav>
+								)}
+							</div>
+						)
+					}
 				</div>
 			</header>
 
@@ -184,6 +220,51 @@ const {
 	.title {
 		font-size: 1.825em;
 		line-height: 1.2;
+	}
+
+	.entry-meta-line {
+		line-height: 1.5;
+		color: var(--text-dim);
+	}
+
+	.call-number {
+		font-family: var(--font-family-mono);
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.03em;
+		white-space: nowrap;
+	}
+
+	.meta-sep {
+		display: inline-block;
+		padding: 0 0.35rem;
+		opacity: 0.55;
+	}
+
+	.entry-categories {
+		display: inline;
+	}
+
+	.cat-segment {
+		display: inline-block;
+		white-space: nowrap;
+	}
+
+	.cat-sep {
+		display: inline-block;
+		padding: 0 0.25rem;
+		opacity: 0.5;
+	}
+
+	.entry-categories a {
+		color: var(--text-dim);
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+
+	.entry-categories a:hover {
+		color: var(--link-color);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	header > div {
