@@ -21,7 +21,7 @@ const wikiEntries = await getCollection("wiki");
 	<body>
 		<Header label="wiki" />
 
-		<WikiCardList entries={wikiEntries} />
+		<WikiCardList entries={wikiEntries} includeExperiments />
 
 		<WikiCategoryList />
 

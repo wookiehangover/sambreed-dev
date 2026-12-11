@@ -1,9 +1,12 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import { WIKI_SECTION_BY_TYPE, type WikiCallNumber } from "~/utils/wiki-call-numbers";
+import {
+	WIKI_SECTION_BY_TYPE,
+	type WikiCallNumber,
+	type WikiIndexItem,
+} from "~/utils/wiki-call-numbers";
 
 export interface Props {
-	entries: CollectionEntry<"wiki">[];
+	entries: WikiIndexItem[];
 	callNumbers: Map<string, WikiCallNumber>;
 	layout?: "column" | "inline";
 }
@@ -20,35 +23,36 @@ const { entries, callNumbers, layout = "column" } = Astro.props;
 				full: "0x00000",
 				sortKey: 0,
 			};
-			const section = WIKI_SECTION_BY_TYPE.get(entry.data.type);
+			const section = WIKI_SECTION_BY_TYPE.get(entry.type);
 			const callLabel = section ? `${section.title} ${callNumber.full}` : callNumber.full;
+			const reloadAttr = entry.reload ? { "data-astro-reload": "" } : {};
 			return (
 				<li class="wiki-index-item">
 					{layout === "inline" ? (
-						<a href={`/wiki/${entry.id}`} class="entry-link entry-link--inline">
-							<span class="entry-title">{entry.data.title}</span>
+						<a href={entry.href} class="entry-link entry-link--inline" {...reloadAttr}>
+							<span class="entry-title">{entry.title}</span>
 							<span class="entry-meta text-xs text-dim">
 								<span class="call-number font-mono" aria-label={callLabel}>
 									{callNumber.full}
 								</span>
-								{entry.data.description && (
+								{entry.description && (
 									<>
 										<span class="meta-sep" aria-hidden="true">
 											&middot;
 										</span>
-										<span class="entry-description">{entry.data.description}</span>
+										<span class="entry-description">{entry.description}</span>
 									</>
 								)}
 							</span>
 						</a>
 					) : (
-						<a href={`/wiki/${entry.id}`} class="entry-link">
+						<a href={entry.href} class="entry-link" {...reloadAttr}>
 							<span class="call-number font-mono" aria-label={callLabel}>
 								{callNumber.full}
 							</span>
-							<span class="entry-title">{entry.data.title}</span>
-							{entry.data.description && (
-								<span class="entry-description text-xs text-dim">{entry.data.description}</span>
+							<span class="entry-title">{entry.title}</span>
+							{entry.description && (
+								<span class="entry-description text-xs text-dim">{entry.description}</span>
 							)}
 						</a>
 					)}

@@ -1,12 +1,12 @@
 ---
 import { getCollection } from "astro:content";
 import WikiIndexList from "~/components/wiki/WikiIndexList.astro";
-import { getEntryTimestamp, getWikiCallNumbers } from "~/utils/wiki-call-numbers";
+import { getAllWikiItems, getEntryTimestamp, getWikiCallNumbers } from "~/utils/wiki-call-numbers";
 
 const wikiEntries = await getCollection("wiki");
 const callNumbers = getWikiCallNumbers(wikiEntries);
 
-const recentWikiEntries = [...wikiEntries]
+const recentWikiEntries = getAllWikiItems(wikiEntries)
 	.sort((a, b) => getEntryTimestamp(b) - getEntryTimestamp(a))
 	.slice(0, 6);
 ---

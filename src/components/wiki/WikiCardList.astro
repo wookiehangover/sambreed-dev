@@ -1,30 +1,40 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
-import Icon, { type IconName } from "~/components/Icon.astro";
+import Icon from "~/components/Icon.astro";
 import WikiSection from "./WikiSection.astro";
-import { WIKI_SECTIONS, getEntryTimestamp, getWikiCallNumbers } from "~/utils/wiki-call-numbers";
+import {
+	WIKI_EXPERIMENTS,
+	WIKI_SECTIONS,
+	getEntryTimestamp,
+	getWikiCallNumbers,
+	toWikiIndexItem,
+} from "~/utils/wiki-call-numbers";
 
 type WikiEntry = CollectionEntry<"wiki">;
 
 export interface Props {
 	entries: WikiEntry[];
+	includeExperiments?: boolean;
 }
 
 const sort = Astro.url.searchParams.get("sort");
 
-const { entries } = Astro.props;
+const { entries, includeExperiments = false } = Astro.props;
 
 const allWikiEntries = await getCollection("wiki");
 const callNumbers = getWikiCallNumbers(allWikiEntries);
 
+const items = [...entries.map(toWikiIndexItem), ...(includeExperiments ? WIKI_EXPERIMENTS : [])];
+
 const sections = WIKI_SECTIONS.map((section) => ({
 	...section,
-	entries: entries
-		.filter((entry) => entry.data.type === section.type)
+	entries: items
+		.filter((item) => item.type === section.type)
 		.sort((a, b) => (callNumbers.get(b.id)?.sortKey ?? 0) - (callNumbers.get(a.id)?.sortKey ?? 0)),
 })).filter((section) => section.entries.length > 0);
 
-const recentEntries = [...entries].sort((a, b) => getEntryTimestamp(b) - getEntryTimestamp(a));
+const recentEntries = [...items].sort((a, b) => getEntryTimestamp(b) - getEntryTimestamp(a));
+const allRangeCode = includeExperiments ? "0x00–0x05" : "0x00–0x04";
 ---
 
 <section>
@@ -44,9 +54,9 @@ const recentEntries = [...entries].sort((a, b) => getEntryTimestamp(b) - getEntr
 	sort === "all" ? (
 		<WikiSection
 			icon="note"
-			sectionCode="0x00–0x04"
+			sectionCode={allRangeCode}
 			title="Wiki"
-			description={`All ${entries.length} entries, sorted by most recent first.`}
+			description={`All ${items.length} entries, sorted by most recent first.`}
 			entries={recentEntries}
 			callNumbers={callNumbers}
 			layout="inline"
@@ -55,7 +65,7 @@ const recentEntries = [...entries].sort((a, b) => getEntryTimestamp(b) - getEntr
 		<>
 			{sections.map((section) => (
 				<WikiSection
-					icon={section.type as IconName}
+					icon={section.icon}
 					sectionCode={section.code}
 					title={section.title}
 					description={section.description}
