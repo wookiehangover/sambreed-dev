@@ -1,16 +1,13 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import type { WikiCategory } from "~/types/wiki";
 import { WIKI_SECTION_BY_TYPE, type WikiCallNumber } from "~/utils/wiki-call-numbers";
 
 export interface Props {
 	entries: CollectionEntry<"wiki">[];
-	map: Map<string, WikiCategory>;
 	callNumbers: Map<string, WikiCallNumber>;
-	showCategories?: boolean;
 }
 
-const { entries, map, callNumbers, showCategories = true } = Astro.props;
+const { entries, callNumbers } = Astro.props;
 ---
 
 <ol class="wiki-index" reversed>
@@ -23,10 +20,9 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 				sortKey: 0,
 			};
 			const section = WIKI_SECTION_BY_TYPE.get(entry.data.type);
-			const categories = entry.data.categories ?? [];
 			return (
 				<li class="wiki-index-item">
-					<a href={`/wiki/${entry.id}`} class="entry-header">
+					<a href={`/wiki/${entry.id}`} class="entry-link">
 						<span
 							class="call-number font-mono"
 							aria-label={section ? `${section.title} ${callNumber.full}` : callNumber.full}
@@ -34,28 +30,10 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 							{callNumber.full}
 						</span>
 						<span class="entry-title">{entry.data.title}</span>
+						{entry.data.description && (
+							<span class="entry-description text-xs text-dim">{entry.data.description}</span>
+						)}
 					</a>
-					{(entry.data.description || (showCategories && categories.length > 0)) && (
-						<div class="entry-meta text-xs text-dim">
-							{entry.data.description && <span class="entry-description">{entry.data.description}</span>}
-							{showCategories && categories.length > 0 && (
-								<nav class="entry-categories" aria-label={`Categories for ${entry.data.title}`}>
-									{categories.map((category, index) => (
-										<span class="cat-segment">
-											<a href={`/wiki/category/${map.get(category)?.path}`} title={`Category: ${category}`}>
-												{category}
-											</a>
-											{index < categories.length - 1 && (
-												<span class="cat-sep" aria-hidden="true">
-													/
-												</span>
-											)}
-										</span>
-									))}
-								</nav>
-							)}
-						</div>
-					)}
 				</li>
 			);
 		})
@@ -74,22 +52,20 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 	}
 
 	.wiki-index-item {
+		display: block;
+	}
+
+	.entry-link {
 		display: grid;
 		grid-template-columns: 4.25rem minmax(0, 1fr);
 		column-gap: 0.75rem;
 		row-gap: 0.15rem;
-	}
-
-	.entry-header {
-		grid-column: 1 / -1;
-		display: grid;
-		grid-template-columns: subgrid;
 		align-items: baseline;
 		text-decoration: none;
 		color: var(--text-color);
 	}
 
-	.entry-header:hover {
+	.entry-link:hover {
 		text-decoration: none;
 		color: var(--link-color);
 	}
@@ -103,7 +79,7 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 		transition: color 0.15s ease;
 	}
 
-	.entry-header:hover .call-number {
+	.entry-link:hover .call-number {
 		color: var(--link-color);
 	}
 
@@ -114,53 +90,16 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 		transition: color 0.15s ease;
 	}
 
-	.entry-header:hover .entry-title {
+	.entry-link:hover .entry-title {
 		color: var(--link-color);
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
-	}
-
-	.entry-meta {
-		grid-column: 2;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.2rem;
-		line-height: 1.5;
 	}
 
 	.entry-description {
+		grid-column: 2;
+		line-height: 1.5;
 		text-wrap: pretty;
-	}
-
-	.entry-categories {
-		display: inline-flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-	}
-
-	.cat-segment {
-		display: inline-flex;
-		align-items: baseline;
-		white-space: nowrap;
-	}
-
-	.cat-sep {
-		display: inline-block;
-		padding: 0 0.25rem;
-		opacity: 0.5;
-	}
-
-	.entry-categories a {
-		color: var(--text-dim);
-		text-decoration: none;
-		transition: color 0.15s ease;
-	}
-
-	.entry-categories a:hover {
-		color: var(--link-color);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
 	}
 
 	@media (max-width: 512px) {
@@ -168,7 +107,7 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 			gap: 1.25rem;
 		}
 
-		.wiki-index-item {
+		.entry-link {
 			grid-template-columns: 3.9rem minmax(0, 1fr);
 			column-gap: 0.6rem;
 		}

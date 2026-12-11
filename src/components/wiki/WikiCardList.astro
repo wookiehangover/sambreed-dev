@@ -1,6 +1,5 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
-import type { WikiCategory } from "~/types/wiki";
 import Icon, { type IconName } from "~/components/Icon.astro";
 import WikiSection from "./WikiSection.astro";
 import { WIKI_SECTIONS, getEntryTimestamp, getWikiCallNumbers } from "~/utils/wiki-call-numbers";
@@ -9,12 +8,11 @@ type WikiEntry = CollectionEntry<"wiki">;
 
 export interface Props {
 	entries: WikiEntry[];
-	map: Map<string, WikiCategory>;
 }
 
 const sort = Astro.url.searchParams.get("sort");
 
-const { entries, map } = Astro.props;
+const { entries } = Astro.props;
 
 const allWikiEntries = await getCollection("wiki");
 const callNumbers = getWikiCallNumbers(allWikiEntries);
@@ -50,7 +48,6 @@ const recentEntries = [...entries].sort((a, b) => getEntryTimestamp(b) - getEntr
 			title="Wiki"
 			description={`All ${entries.length} entries, sorted by most recent first.`}
 			entries={recentEntries}
-			map={map}
 			callNumbers={callNumbers}
 		/>
 	) : (
@@ -62,7 +59,6 @@ const recentEntries = [...entries].sort((a, b) => getEntryTimestamp(b) - getEntr
 					title={section.title}
 					description={section.description}
 					entries={section.entries}
-					map={map}
 					callNumbers={callNumbers}
 				/>
 			))}

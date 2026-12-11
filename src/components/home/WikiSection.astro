@@ -1,11 +1,9 @@
 ---
 import { getCollection } from "astro:content";
 import WikiIndexList from "~/components/wiki/WikiIndexList.astro";
-import getAllCategories from "~/utils/get-all-categories";
 import { getEntryTimestamp, getWikiCallNumbers } from "~/utils/wiki-call-numbers";
 
 const wikiEntries = await getCollection("wiki");
-const { map } = getAllCategories(wikiEntries);
 const callNumbers = getWikiCallNumbers(wikiEntries);
 
 const recentWikiEntries = [...wikiEntries]
@@ -19,7 +17,7 @@ const recentWikiEntries = [...wikiEntries]
 	</header>
 
 	<div>
-		<WikiIndexList entries={recentWikiEntries} map={map} callNumbers={callNumbers} />
+		<WikiIndexList entries={recentWikiEntries} callNumbers={callNumbers} />
 		<p><a href="/wiki" class="text-sm">→ more</a></p>
 	</div>
 </section>

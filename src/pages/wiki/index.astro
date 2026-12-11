@@ -4,15 +4,12 @@ import Footer from "~/components/Footer.astro";
 import Header from "~/components/Header.astro";
 import WikiCardList from "~/components/wiki/WikiCardList.astro";
 import WikiCategoryList from "~/components/wiki/WikiCategoryList.astro";
-import SearchForm from "~/components/search/SearchForm.astro";
-import getAllCategories from "~/utils/get-all-categories";
 import { getCollection } from "astro:content";
 import { getThemeClass } from "~/utils/get-theme-class";
 const theme = Astro.cookies.get("dark");
 const themeClass = getThemeClass(theme);
 
 const wikiEntries = await getCollection("wiki");
-const { map } = getAllCategories(wikiEntries);
 ---
 
 <!doctype html>
@@ -24,7 +21,7 @@ const { map } = getAllCategories(wikiEntries);
 	<body>
 		<Header label="wiki" />
 
-		<WikiCardList map={map} entries={wikiEntries} />
+		<WikiCardList entries={wikiEntries} />
 
 		<WikiCategoryList />
 
