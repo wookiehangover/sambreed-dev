@@ -51,16 +51,6 @@ const section = type ? WIKI_SECTION_BY_TYPE.get(type) : undefined;
 		<section>
 			<header>
 				<div class="sidebar-header">
-					{
-						callNumber && (
-							<div
-								class="call-number font-mono"
-								aria-label={section ? `${section.title} ${callNumber.full}` : callNumber.full}
-							>
-								{callNumber.full}
-							</div>
-						)
-					}
 					<h1 class="title">{title}</h1>
 					{description && <p class="pt-2">{description}</p>}
 					<div class="pt-2">
@@ -80,21 +70,38 @@ const section = type ? WIKI_SECTION_BY_TYPE.get(type) : undefined;
 						}
 					</div>
 					{
-						categories && categories.length > 0 && (
-							<nav class="entry-categories text-xs pt-2" aria-label="Categories">
-								{categories.map((category, index) => (
-									<span class="cat-segment">
-										<a href={`/wiki/category/${map.get(category)?.path}`} title={`Category: ${category}`}>
-											{category}
-										</a>
-										{index < categories.length - 1 && (
-											<span class="cat-sep" aria-hidden="true">
-												/
-											</span>
-										)}
+						(callNumber || (categories && categories.length > 0)) && (
+							<div class="entry-meta-line text-xs pt-2">
+								{callNumber && (
+									<span
+										class="call-number font-mono"
+										aria-label={section ? `${section.title} ${callNumber.full}` : callNumber.full}
+									>
+										{callNumber.full}
 									</span>
-								))}
-							</nav>
+								)}
+								{callNumber && categories && categories.length > 0 && (
+									<span class="meta-sep" aria-hidden="true">
+										&middot;
+									</span>
+								)}
+								{categories && categories.length > 0 && (
+									<nav class="entry-categories" aria-label="Categories">
+										{categories.map((category, index) => (
+											<span class="cat-segment">
+												<a href={`/wiki/category/${map.get(category)?.path}`} title={`Category: ${category}`}>
+													{category}
+												</a>
+												{index < categories.length - 1 && (
+													<span class="cat-sep" aria-hidden="true">
+														/
+													</span>
+												)}
+											</span>
+										))}
+									</nav>
+								)}
+							</div>
 						)
 					}
 				</div>
@@ -210,42 +217,41 @@ const section = type ? WIKI_SECTION_BY_TYPE.get(type) : undefined;
 </script>
 
 <style>
-	.call-number {
-		font-family: var(--font-family-mono);
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		letter-spacing: 0.04em;
-		color: var(--text-dim);
-		margin: 1rem 0 0.35rem;
-	}
-
 	.title {
 		font-size: 1.825em;
 		line-height: 1.2;
-		margin-top: 0;
 	}
 
-	.title:first-child {
-		margin-top: 1rem;
+	.entry-meta-line {
+		line-height: 1.5;
+		color: var(--text-dim);
+	}
+
+	.call-number {
+		font-family: var(--font-family-mono);
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.03em;
+		white-space: nowrap;
+	}
+
+	.meta-sep {
+		display: inline-block;
+		padding: 0 0.35rem;
+		opacity: 0.55;
 	}
 
 	.entry-categories {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		line-height: 1.5;
+		display: inline;
 	}
 
 	.cat-segment {
-		display: inline-flex;
-		align-items: baseline;
+		display: inline-block;
 		white-space: nowrap;
 	}
 
 	.cat-sep {
 		display: inline-block;
 		padding: 0 0.25rem;
-		color: var(--text-dim);
 		opacity: 0.5;
 	}
 
