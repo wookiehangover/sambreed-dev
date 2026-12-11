@@ -49,6 +49,7 @@ const recentEntries = [...entries].sort((a, b) => getEntryTimestamp(b) - getEntr
 			description={`All ${entries.length} entries, sorted by most recent first.`}
 			entries={recentEntries}
 			callNumbers={callNumbers}
+			layout="inline"
 		/>
 	) : (
 		<>

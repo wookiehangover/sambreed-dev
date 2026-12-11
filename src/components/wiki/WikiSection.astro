@@ -11,9 +11,10 @@ export interface Props {
 	title: string;
 	description: string;
 	sectionCode?: string;
+	layout?: "column" | "inline";
 }
 
-const { entries, callNumbers, icon, title, description, sectionCode } = Astro.props;
+const { entries, callNumbers, icon, title, description, sectionCode, layout = "column" } = Astro.props;
 ---
 
 <section>
@@ -30,7 +31,7 @@ const { entries, callNumbers, icon, title, description, sectionCode } = Astro.pr
 		</div>
 	</header>
 	<div>
-		<WikiIndexList entries={entries} callNumbers={callNumbers} />
+		<WikiIndexList entries={entries} callNumbers={callNumbers} layout={layout} />
 	</div>
 </section>
 
