@@ -15,6 +15,6 @@ if (entry === undefined) {
 const { Content } = await render(entry);
 ---
 
-<WikiEntryLayout content={entry.data}>
+<WikiEntryLayout id={entry.id} content={entry.data}>
 	<Content />
 </WikiEntryLayout>
