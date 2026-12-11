@@ -22,7 +22,7 @@ export const WIKI_SECTIONS: WikiSectionMeta[] = [
 	{
 		type: "note",
 		index: 0,
-		code: "0x0",
+		code: "0x00",
 		title: "Notes",
 		description:
 			"Notes are where wiki entries start. They are as simple as a few lines of text and a title. They might be expanded into a full article later, or just be left small.",
@@ -30,7 +30,7 @@ export const WIKI_SECTIONS: WikiSectionMeta[] = [
 	{
 		type: "essay",
 		index: 1,
-		code: "0x1",
+		code: "0x01",
 		title: "Essays",
 		description:
 			"Once a note has gone through a couple of drafts, it might be expanded into an essay. Consider these the ideas that I have spent significant time thinking about.",
@@ -38,7 +38,7 @@ export const WIKI_SECTIONS: WikiSectionMeta[] = [
 	{
 		type: "list",
 		index: 2,
-		code: "0x2",
+		code: "0x02",
 		title: "Lists",
 		description:
 			"Text without hierarchy is just a blob. Lists are wiki entries that capture a collection of ideas, and their relationships to each other.",
@@ -46,7 +46,7 @@ export const WIKI_SECTIONS: WikiSectionMeta[] = [
 	{
 		type: "quote",
 		index: 3,
-		code: "0x3",
+		code: "0x03",
 		title: "Quotes",
 		description:
 			"Sometimes, someone else has said it better than you ever could. Quotes are wiki entries that capture those ideas.",
@@ -54,7 +54,7 @@ export const WIKI_SECTIONS: WikiSectionMeta[] = [
 	{
 		type: "book",
 		index: 4,
-		code: "0x4",
+		code: "0x04",
 		title: "Books",
 		description:
 			"Some people have a dedicated page for /books, but having a little wiki, I figured I'd just put them here.",

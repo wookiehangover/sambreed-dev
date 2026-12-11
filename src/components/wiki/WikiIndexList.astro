@@ -17,9 +17,9 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 	{
 		entries.map((entry) => {
 			const callNumber = callNumbers.get(entry.id) ?? {
-				prefix: "0x0",
+				prefix: "0x00",
 				number: "000",
-				full: "0x0000",
+				full: "0x00000",
 				sortKey: 0,
 			};
 			const section = WIKI_SECTION_BY_TYPE.get(entry.data.type);
@@ -68,18 +68,16 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 		margin: 1rem 0;
 		padding: 0;
 		max-width: var(--width);
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
 	}
 
 	.wiki-index-item {
 		display: grid;
-		grid-template-columns: 3.5rem minmax(0, 1fr);
+		grid-template-columns: 4.25rem minmax(0, 1fr);
 		column-gap: 0.75rem;
 		row-gap: 0.15rem;
-		padding: 0.6rem 0;
-	}
-
-	.wiki-index-item:first-child {
-		padding-top: 0;
 	}
 
 	.entry-header {
@@ -125,10 +123,9 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 	.entry-meta {
 		grid-column: 2;
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: baseline;
-		gap: 0.15rem 1rem;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.2rem;
 		line-height: 1.5;
 	}
 
@@ -140,7 +137,6 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 		display: inline-flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		margin-left: auto;
 	}
 
 	.cat-segment {
@@ -168,19 +164,13 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 	}
 
 	@media (max-width: 512px) {
+		.wiki-index {
+			gap: 1.25rem;
+		}
+
 		.wiki-index-item {
-			grid-template-columns: 3.3rem minmax(0, 1fr);
+			grid-template-columns: 3.9rem minmax(0, 1fr);
 			column-gap: 0.6rem;
-			padding: 0.55rem 0;
-		}
-
-		.entry-meta {
-			flex-direction: column;
-			gap: 0.2rem;
-		}
-
-		.entry-categories {
-			margin-left: 0;
 		}
 	}
 </style>

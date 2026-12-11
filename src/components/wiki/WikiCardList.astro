@@ -46,7 +46,7 @@ const recentEntries = [...entries].sort((a, b) => getEntryTimestamp(b) - getEntr
 	sort === "all" ? (
 		<WikiSection
 			icon="note"
-			sectionCode="0x0–0x4"
+			sectionCode="0x00–0x04"
 			title="Wiki"
 			description={`All ${entries.length} entries, sorted by most recent first.`}
 			entries={recentEntries}
