@@ -114,7 +114,7 @@ export const WIKI_EXPERIMENTS: WikiIndexItem[] = [
 	{
 		id: "experiments/scroll-layout",
 		href: "/experiments/scroll-layout",
-		title: "Scroll Sandwich Layout",
+		title: "Scroll Sandwich Demo",
 		description: "CSS Grid fixed header and footer demo with scroll fog",
 		type: "experiment",
 		createdAt: new Date("2025-11-26"),
