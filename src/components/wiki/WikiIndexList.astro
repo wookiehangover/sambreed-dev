@@ -1,0 +1,181 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { WikiCategory } from "~/types/wiki";
+import { WIKI_SECTION_BY_TYPE } from "~/utils/wiki-call-numbers";
+
+export interface Props {
+	entries: CollectionEntry<"wiki">[];
+	map: Map<string, WikiCategory>;
+	callNumbers: Map<string, string>;
+	showCategories?: boolean;
+}
+
+const { entries, map, callNumbers, showCategories = true } = Astro.props;
+---
+
+<ol class="wiki-index" reversed>
+	{
+		entries.map((entry) => {
+			const callNumber = callNumbers.get(entry.id) ?? "000";
+			const section = WIKI_SECTION_BY_TYPE.get(entry.data.type);
+			const categories = entry.data.categories ?? [];
+			return (
+				<li class="wiki-index-item">
+					<a href={`/wiki/${entry.id}`} class="entry-header">
+						<span class="call-number font-mono" aria-label={section ? `${section.title} ${callNumber}` : callNumber}>
+							{callNumber}
+						</span>
+						<span class="entry-title">{entry.data.title}</span>
+					</a>
+					{(entry.data.description || (showCategories && categories.length > 0)) && (
+						<div class="entry-meta text-xs text-dim">
+							{entry.data.description && <span class="entry-description">{entry.data.description}</span>}
+							{showCategories && categories.length > 0 && (
+								<nav class="entry-categories" aria-label={`Categories for ${entry.data.title}`}>
+									{categories.map((category, index) => (
+										<span class="cat-segment">
+											<a href={`/wiki/category/${map.get(category)?.path}`} title={`Category: ${category}`}>
+												{category}
+											</a>
+											{index < categories.length - 1 && (
+												<span class="cat-sep" aria-hidden="true">
+													/
+												</span>
+											)}
+										</span>
+									))}
+								</nav>
+							)}
+						</div>
+					)}
+				</li>
+			);
+		})
+	}
+</ol>
+
+<style>
+	.wiki-index {
+		list-style: none;
+		margin: 1rem 0;
+		padding: 0;
+		max-width: var(--width);
+	}
+
+	.wiki-index-item {
+		display: grid;
+		grid-template-columns: 2.25rem minmax(0, 1fr);
+		column-gap: 0.75rem;
+		row-gap: 0.2rem;
+		padding: 0.85rem 0;
+	}
+
+	.wiki-index-item:first-child {
+		padding-top: 0;
+	}
+
+	.wiki-index-item + .wiki-index-item {
+		border-top: 1px solid var(--border-dim);
+	}
+
+	.entry-header {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+		align-items: baseline;
+		text-decoration: none;
+		color: var(--text-color);
+	}
+
+	.entry-header:hover {
+		text-decoration: none;
+		color: var(--link-color);
+	}
+
+	.call-number {
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.04em;
+		color: var(--text-dim);
+		transition: color 0.15s ease;
+	}
+
+	.entry-header:hover .call-number {
+		color: var(--link-color);
+	}
+
+	.entry-title {
+		color: var(--bold-color);
+		font-weight: 500;
+		line-height: 1.4;
+		transition: color 0.15s ease;
+	}
+
+	.entry-header:hover .entry-title {
+		color: var(--link-color);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.entry-meta {
+		grid-column: 2;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.15rem 1rem;
+		line-height: 1.5;
+	}
+
+	.entry-description {
+		text-wrap: pretty;
+	}
+
+	.entry-categories {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		margin-left: auto;
+	}
+
+	.cat-segment {
+		display: inline-flex;
+		align-items: baseline;
+		white-space: nowrap;
+	}
+
+	.cat-sep {
+		display: inline-block;
+		padding: 0 0.25rem;
+		opacity: 0.5;
+	}
+
+	.entry-categories a {
+		color: var(--text-dim);
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+
+	.entry-categories a:hover {
+		color: var(--link-color);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	@media (max-width: 512px) {
+		.wiki-index-item {
+			grid-template-columns: 2rem minmax(0, 1fr);
+			column-gap: 0.6rem;
+			padding: 0.75rem 0;
+		}
+
+		.entry-meta {
+			flex-direction: column;
+			gap: 0.2rem;
+		}
+
+		.entry-categories {
+			margin-left: 0;
+		}
+	}
+</style>
