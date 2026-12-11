@@ -2,8 +2,8 @@
 const theme = Astro.cookies.get("dark");
 const checked = { checked: true };
 const isLight = theme?.value === "0" ? checked : {};
-const isSystem = theme?.value === undefined || theme.value === "2" ? checked : {};
 const isDark = theme?.value === "1" ? checked : {};
+const isSystem = theme?.value !== "0" && theme?.value !== "1" ? checked : {};
 ---
 
 <fieldset data-theme-toggle>
@@ -22,55 +22,83 @@ const isDark = theme?.value === "1" ? checked : {};
 </fieldset>
 
 <script>
+	type ThemeName = "light" | "dark" | "system";
+
+	const themeValues: Record<ThemeName, number> = {
+		light: 0,
+		dark: 1,
+		system: 2,
+	};
+
+	function getThemeFromCookie(): ThemeName {
+		const match = document.cookie.match(/(?:^|;\s*)dark=([^;]*)/);
+		if (match?.[1] === "0") return "light";
+		if (match?.[1] === "1") return "dark";
+		return "system";
+	}
+
+	function applyTheme(theme: ThemeName, doc: Document = document) {
+		const $doc = doc.documentElement;
+		if (theme === "light") {
+			$doc.style.setProperty("color-scheme", "light");
+			$doc.classList.add("light");
+			$doc.classList.remove("dark");
+		} else if (theme === "dark") {
+			$doc.style.setProperty("color-scheme", "dark");
+			$doc.classList.add("dark");
+			$doc.classList.remove("light");
+		} else {
+			$doc.style.setProperty("color-scheme", "light dark");
+			$doc.classList.remove("light", "dark");
+		}
+
+		const input = doc.querySelector<HTMLInputElement>(
+			`[data-theme-toggle] input[name="theme"][value="${theme}"]`,
+		);
+		if (input && !input.checked) {
+			input.checked = true;
+		}
+	}
+
 	function initThemeToggle() {
-		const elem = document.querySelector("[data-theme-toggle]");
+		const elem = document.querySelector<HTMLFieldSetElement>("[data-theme-toggle]");
 		if (!elem) return;
 
-		const $doc = document.documentElement;
-		const themeValues = {
-			light: 0,
-			dark: 1,
-			system: 2,
-		};
-		const themeActions = {
-			light: () => {
-				$doc.style.setProperty("color-scheme", "light");
-				$doc.classList.add("light");
-				$doc.classList.remove("dark");
-			},
-			dark: () => {
-				$doc.style.setProperty("color-scheme", "dark");
-				$doc.classList.add("dark");
-				$doc.classList.remove("light");
-			},
-			system: () => {
-				$doc.style.setProperty("color-scheme", "light dark");
-				$doc.classList.remove("light", "dark");
-			},
-		};
+		applyTheme(getThemeFromCookie());
+
+		if (elem.dataset.themeToggleBound === "true") return;
+		elem.dataset.themeToggleBound = "true";
+
 		elem.addEventListener("change", (event) => {
 			const target = event.target as HTMLInputElement;
-			const value = target.value as keyof typeof themeValues;
-			themeActions[value]();
-			document.cookie = `dark=${themeValues[value]}; path=/`;
+			const value = target.value as ThemeName;
+			if (!(value in themeValues)) return;
+			applyTheme(value);
+			document.cookie = `dark=${themeValues[value]}; path=/; max-age=31536000; SameSite=Lax`;
 		});
 	}
 
+	document.addEventListener("astro:before-swap", (event) => {
+		applyTheme(getThemeFromCookie(), event.newDocument);
+	});
+
+	document.addEventListener("astro:page-load", initThemeToggle);
+
 	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", initThemeToggle);
+		document.addEventListener("DOMContentLoaded", initThemeToggle, { once: true });
 	} else {
 		initThemeToggle();
 	}
 </script>
 
 <style>
-	:root {
+	fieldset[data-theme-toggle] {
 		--toggle-width: 2.5rem;
 		--toggle-height: 1rem;
 		--toggle-segment: 33.3333%;
 		--toggle-fill: 66.6666%;
 		--switch-color: var(--text-dim);
-		--br-cirle: 9999px;
+		--br-circle: 9999px;
 		--ease: linear(
 			0 0%,
 			0.6832 7%,
@@ -93,9 +121,7 @@ const isDark = theme?.value === "1" ? checked : {};
 			1 67.42%,
 			1 100%
 		);
-	}
 
-	fieldset[data-theme-toggle] {
 		display: flex;
 		padding: 0;
 		position: relative;
@@ -103,12 +129,14 @@ const isDark = theme?.value === "1" ? checked : {};
 		height: var(--toggle-height);
 		background-color: var(--card-bg-hover);
 		border: 2px solid var(--border-dim);
-		border-radius: var(--br-cirle);
+		border-radius: var(--br-circle);
 
 		/* Switch */
 		&::after {
 			content: "";
 			position: absolute;
+			top: 0;
+			left: 0;
 			width: 100%;
 			height: 100%;
 			border-radius: 9999px;
@@ -116,6 +144,7 @@ const isDark = theme?.value === "1" ? checked : {};
 			clip-path: inset(0px var(--left) 0px var(--right) round 9999px);
 			transition: clip-path 0.875s var(--ease);
 			will-change: clip-path;
+			pointer-events: none;
 		}
 
 		/* Input container */

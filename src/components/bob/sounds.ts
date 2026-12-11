@@ -34,7 +34,7 @@ export function createRoomSounds(root: HTMLElement, signal: AbortSignal) {
 	root.addEventListener(
 		"click",
 		(event) => {
-			if (event.target instanceof Element && event.target.closest("a[href]")) cue("page");
+			if (event.target instanceof Element && event.target.closest("a[href]")) cue("navigate");
 		},
 		{ signal },
 	);
