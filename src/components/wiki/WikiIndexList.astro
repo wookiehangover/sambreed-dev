@@ -5,12 +5,13 @@ import { WIKI_SECTION_BY_TYPE, type WikiCallNumber } from "~/utils/wiki-call-num
 export interface Props {
 	entries: CollectionEntry<"wiki">[];
 	callNumbers: Map<string, WikiCallNumber>;
+	layout?: "column" | "inline";
 }
 
-const { entries, callNumbers } = Astro.props;
+const { entries, callNumbers, layout = "column" } = Astro.props;
 ---
 
-<ol class="wiki-index" reversed>
+<ol class:list={["wiki-index", { "wiki-index--inline": layout === "inline" }]} reversed>
 	{
 		entries.map((entry) => {
 			const callNumber = callNumbers.get(entry.id) ?? {
@@ -20,20 +21,37 @@ const { entries, callNumbers } = Astro.props;
 				sortKey: 0,
 			};
 			const section = WIKI_SECTION_BY_TYPE.get(entry.data.type);
+			const callLabel = section ? `${section.title} ${callNumber.full}` : callNumber.full;
 			return (
 				<li class="wiki-index-item">
-					<a href={`/wiki/${entry.id}`} class="entry-link">
-						<span
-							class="call-number font-mono"
-							aria-label={section ? `${section.title} ${callNumber.full}` : callNumber.full}
-						>
-							{callNumber.full}
-						</span>
-						<span class="entry-title">{entry.data.title}</span>
-						{entry.data.description && (
-							<span class="entry-description text-xs text-dim">{entry.data.description}</span>
-						)}
-					</a>
+					{layout === "inline" ? (
+						<a href={`/wiki/${entry.id}`} class="entry-link entry-link--inline">
+							<span class="entry-title">{entry.data.title}</span>
+							<span class="entry-meta text-xs text-dim">
+								<span class="call-number font-mono" aria-label={callLabel}>
+									{callNumber.full}
+								</span>
+								{entry.data.description && (
+									<>
+										<span class="meta-sep" aria-hidden="true">
+											&middot;
+										</span>
+										<span class="entry-description">{entry.data.description}</span>
+									</>
+								)}
+							</span>
+						</a>
+					) : (
+						<a href={`/wiki/${entry.id}`} class="entry-link">
+							<span class="call-number font-mono" aria-label={callLabel}>
+								{callNumber.full}
+							</span>
+							<span class="entry-title">{entry.data.title}</span>
+							{entry.data.description && (
+								<span class="entry-description text-xs text-dim">{entry.data.description}</span>
+							)}
+						</a>
+					)}
 				</li>
 			);
 		})
@@ -51,6 +69,10 @@ const { entries, callNumbers } = Astro.props;
 		gap: 1.5rem;
 	}
 
+	.wiki-index--inline {
+		gap: 1rem;
+	}
+
 	.wiki-index-item {
 		display: block;
 	}
@@ -63,6 +85,12 @@ const { entries, callNumbers } = Astro.props;
 		align-items: baseline;
 		text-decoration: none;
 		color: var(--text-color);
+	}
+
+	.entry-link--inline {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
 	}
 
 	.entry-link:hover {
@@ -96,6 +124,17 @@ const { entries, callNumbers } = Astro.props;
 		text-underline-offset: 0.2em;
 	}
 
+	.entry-meta {
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	.meta-sep {
+		display: inline-block;
+		padding: 0 0.3rem;
+		opacity: 0.55;
+	}
+
 	.entry-description {
 		grid-column: 2;
 		line-height: 1.5;
@@ -107,7 +146,11 @@ const { entries, callNumbers } = Astro.props;
 			gap: 1.25rem;
 		}
 
-		.entry-link {
+		.wiki-index--inline {
+			gap: 1rem;
+		}
+
+		.entry-link:not(.entry-link--inline) {
 			grid-template-columns: 3.9rem minmax(0, 1fr);
 			column-gap: 0.6rem;
 		}
