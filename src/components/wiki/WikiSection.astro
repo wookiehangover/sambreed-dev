@@ -2,12 +2,13 @@
 import type { CollectionEntry } from "astro:content";
 import type { WikiCategory } from "~/types/wiki";
 import Icon, { type IconName } from "~/components/Icon.astro";
+import type { WikiCallNumber } from "~/utils/wiki-call-numbers";
 import WikiIndexList from "./WikiIndexList.astro";
 
 export interface Props {
 	entries: CollectionEntry<"wiki">[];
 	map: Map<string, WikiCategory>;
-	callNumbers: Map<string, string>;
+	callNumbers: Map<string, WikiCallNumber>;
 	icon: IconName;
 	title: string;
 	description: string;

@@ -1,12 +1,12 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import type { WikiCategory } from "~/types/wiki";
-import { WIKI_SECTION_BY_TYPE } from "~/utils/wiki-call-numbers";
+import { WIKI_SECTION_BY_TYPE, type WikiCallNumber } from "~/utils/wiki-call-numbers";
 
 export interface Props {
 	entries: CollectionEntry<"wiki">[];
 	map: Map<string, WikiCategory>;
-	callNumbers: Map<string, string>;
+	callNumbers: Map<string, WikiCallNumber>;
 	showCategories?: boolean;
 }
 
@@ -16,14 +16,22 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 <ol class="wiki-index" reversed>
 	{
 		entries.map((entry) => {
-			const callNumber = callNumbers.get(entry.id) ?? "0000";
+			const callNumber = callNumbers.get(entry.id) ?? {
+				prefix: "0x0",
+				number: "000",
+				full: "0x0·000",
+				sortKey: 0,
+			};
 			const section = WIKI_SECTION_BY_TYPE.get(entry.data.type);
 			const categories = entry.data.categories ?? [];
 			return (
 				<li class="wiki-index-item">
 					<a href={`/wiki/${entry.id}`} class="entry-header">
-						<span class="call-number font-mono" aria-label={section ? `${section.title} ${callNumber}` : callNumber}>
-							{callNumber}
+						<span
+							class="call-number font-mono"
+							aria-label={section ? `${section.title} ${callNumber.full}` : callNumber.full}
+						>
+							<span class="call-prefix">{callNumber.prefix}</span><span class="call-sep" aria-hidden="true">&middot;</span><span class="call-seq">{callNumber.number}</span>
 						</span>
 						<span class="entry-title">{entry.data.title}</span>
 					</a>
@@ -64,7 +72,7 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 
 	.wiki-index-item {
 		display: grid;
-		grid-template-columns: 2.75rem minmax(0, 1fr);
+		grid-template-columns: 3.9rem minmax(0, 1fr);
 		column-gap: 0.75rem;
 		row-gap: 0.2rem;
 		padding: 0.85rem 0;
@@ -95,9 +103,15 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 	.call-number {
 		font-size: 0.75rem;
 		font-variant-numeric: tabular-nums;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.03em;
+		white-space: nowrap;
 		color: var(--text-dim);
 		transition: color 0.15s ease;
+	}
+
+	.call-sep {
+		opacity: 0.75;
+		padding: 0 0.1rem;
 	}
 
 	.entry-header:hover .call-number {
@@ -164,7 +178,7 @@ const { entries, map, callNumbers, showCategories = true } = Astro.props;
 
 	@media (max-width: 512px) {
 		.wiki-index-item {
-			grid-template-columns: 2.5rem minmax(0, 1fr);
+			grid-template-columns: 3.6rem minmax(0, 1fr);
 			column-gap: 0.6rem;
 			padding: 0.75rem 0;
 		}
