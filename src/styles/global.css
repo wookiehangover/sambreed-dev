@@ -19,7 +19,6 @@
 
 @layer base {
 	body {
-		color-scheme: light dark;
 		color: var(--text-color);
 		background-color: var(--background-color);
 		font-family: var(--font-family-body);
